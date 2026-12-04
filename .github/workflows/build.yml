@@ -472,3 +472,25 @@ jobs:
             ghcr.io/${{ env.GHCR_IMAGE_NAMESPACE }}/rustdesk-api:full-s6-arm64
           push: true
           amend: true
+
+      # 发布完成后派发 server 的 s6 重打包：复用最新 server Release 的二进制，固定本次发布的 API 镜像
+      - name: Trigger server s6 repack
+        if: ${{ env.SKIP_DOCKER_HUB == 'false' && startsWith(github.ref, 'refs/tags/') && !startsWith(github.ref, 'refs/tags/test') }}
+        env:
+          # server 仓库的 fine-grained PAT（Actions: read and write）
+          GH_TOKEN: ${{ secrets.SERVER_DISPATCH_TOKEN }}
+        run: |
+          if [[ -z "${GH_TOKEN}" ]]; then
+            echo "::warning::SERVER_DISPATCH_TOKEN is not set, skip triggering the s6 repack"
+            exit 0
+          fi
+          server_tag=$(gh api "repos/alonginwind/rustdesk-server/releases/latest" --jq .tag_name 2>/dev/null || true)
+          if [[ -z "${server_tag}" ]]; then
+            echo "::warning::alonginwind/rustdesk-server has no release yet, skip the s6 repack"
+            exit 0
+          fi
+          jq -cn --arg ref main --arg tag "$server_tag" \
+            --arg image "${DOCKERHUB_IMAGE_NAMESPACE}/rustdesk-api:${TAG}" \
+            '{ref: $ref, inputs: {"server-release-tag": $tag, "api-image": $image}}' |
+            gh api -X POST "repos/alonginwind/rustdesk-server/actions/workflows/s6-repack.yml/dispatches" --input -
+          echo "::notice::Dispatched s6 repack for ${server_tag} with ${DOCKERHUB_IMAGE_NAMESPACE}/rustdesk-api:${TAG}"
