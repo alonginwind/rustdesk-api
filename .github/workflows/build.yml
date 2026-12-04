@@ -66,7 +66,9 @@ jobs:
     needs: changelog
     # changelog 失败时不阻塞构建，由后续步骤降级自行创建 release
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
+    # Pinned to 24.04: the ubuntu-26.04 runner's gcc defaults to -march=x86-64-v3, so the cgo/musl parts
+    # of the static binary require AVX2 and crash with SIGILL on older CPUs
+    runs-on: ubuntu-24.04
 
     strategy:
       fail-fast: false
