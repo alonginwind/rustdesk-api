@@ -98,9 +98,10 @@
 
 3. 每个用户可以多个地址簿，也可以将地址簿共享给其他用户
 4. 分组可以自定义，方便管理，暂时支持两种类型: `共享组` 和 `普通组`
-5. Oauth,支持了`Github`, `Google` 以及 `OIDC`, 需要创建一个`OAuth App`，然后配置到后台
-    - 对于`Google` 和 `Github`, `Issuer` 和 `Scopes`不需要填写.
+5. Oauth,支持了`Github`, `Google`, `Linux.do` 以及 `OIDC`, 需要创建一个`OAuth App`，然后配置到后台
+    - 对于`Google`, `Github` 和 `Linux.do`, `Issuer` 和 `Scopes`不需要填写.
     - 对于`OIDC`, `Issuer`是必须的。`Scopes`是可选的，默认为 `openid,profile,email`. 确保可以获取 `sub`,`email` 和`preferred_username`
+    - `Linux.do` 走站内的 `connect` 授权；国内 VPS 无法访问 `connect.linux.do` 时，可把 token/userinfo 端点切到官方备用域名 `connect.linuxdo.org`，配置或环境变量见下方 `LINUXDO配置`
     - `github oauth app`在`Settings`->`Developer settings`->`OAuth Apps`->`New OAuth App`
       中创建,地址 [https://github.com/settings/developers](https://github.com/settings/developers)
     - `Authorization callback URL`填写`http://<your server[:port]>/api/oidc/callback`
@@ -193,6 +194,10 @@
 | ----PROXY配置-----                                       | ----------                                                                     | ----------                   |
 | RUSTDESK_API_PROXY_ENABLE                              | 是否启用代理:`false`, `true`                                                         | `false`                      |
 | RUSTDESK_API_PROXY_HOST                                | 代理地址                                                                           | `http://127.0.0.1:1080`      |
+| ----LINUXDO配置-----                                     | ----------                                                                     | ----------                   |
+| RUSTDESK_API_LINUXDO_AUTH_URL                          | Linux.do 授权端点，留空使用内置 `https://connect.linux.do/oauth2/authorize`                 |                              |
+| RUSTDESK_API_LINUXDO_TOKEN_URL                         | Linux.do token 端点，留空使用内置 `https://connect.linux.do/oauth2/token`；国内 VPS 建议填 `https://connect.linuxdo.org/oauth2/token` |                              |
+| RUSTDESK_API_LINUXDO_USERINFO_URL                      | Linux.do 用户信息端点，留空使用内置 `https://connect.linux.do/api/user`；国内 VPS 建议填 `https://connect.linuxdo.org/api/user` |                              |
 | ----JWT配置----                                          | --------                                                                       | --------                     |
 | RUSTDESK_API_JWT_KEY                                   | 自定义JWT KEY,为空则不启用JWT<br/>如果没使用`lejianwen/rustdesk-server`中的`MUST_LOGIN`，建议设置为空 |                              |
 | RUSTDESK_API_JWT_EXPIRE_DURATION                       | JWT有效时间                                                                        | `168h`                       |

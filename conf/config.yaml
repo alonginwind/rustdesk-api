@@ -60,6 +60,12 @@ logger:
 proxy:
   enable: false
   host: "http://127.0.0.1:1080"
+linuxdo:
+  # Optional Linux.do OAuth endpoint overrides. Leave empty to use the built-in connect.linux.do endpoints;
+  # servers that cannot reach connect.linux.do can switch to the official backup at connect.linuxdo.org.
+  auth-url: "" # empty: https://connect.linux.do/oauth2/authorize
+  token-url: "" # empty: https://connect.linux.do/oauth2/token, backup: https://connect.linuxdo.org/oauth2/token
+  userinfo-url: "" # empty: https://connect.linux.do/api/user, backup: https://connect.linuxdo.org/api/user
 jwt:
   key: ""
   expire-duration: 168h

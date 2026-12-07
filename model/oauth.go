@@ -30,9 +30,11 @@ func ValidateOauthType(oauthType string) error {
 }
 
 const (
-	UserEndpointGithub  string = "https://api.github.com/user"
-	UserEndpointLinuxdo string = "https://connect.linux.do/api/user"
-	IssuerGoogle        string = "https://accounts.google.com"
+	UserEndpointGithub   string = "https://api.github.com/user"
+	UserEndpointLinuxdo  string = "https://connect.linux.do/api/user"
+	AuthEndpointLinuxdo  string = "https://connect.linux.do/oauth2/authorize"
+	TokenEndpointLinuxdo string = "https://connect.linux.do/oauth2/token"
+	IssuerGoogle         string = "https://accounts.google.com"
 )
 
 type Oauth struct {

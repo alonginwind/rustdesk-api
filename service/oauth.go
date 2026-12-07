@@ -156,13 +156,27 @@ func (os *OauthService) GithubProvider() *oidc.Provider {
 	}).NewProvider(context.Background())
 }
 
+// linuxdoEndpoint prefers the configured endpoint and falls back to the built-in default.
+func linuxdoEndpoint(configured, builtin string) string {
+	if endpoint := strings.TrimSpace(configured); endpoint != "" {
+		return endpoint
+	}
+	return builtin
+}
+
 func (os *OauthService) LinuxdoProvider() *oidc.Provider {
+	authURL, tokenURL, userInfoURL := model.AuthEndpointLinuxdo, model.TokenEndpointLinuxdo, model.UserEndpointLinuxdo
+	if Config != nil {
+		authURL = linuxdoEndpoint(Config.Linuxdo.AuthUrl, authURL)
+		tokenURL = linuxdoEndpoint(Config.Linuxdo.TokenUrl, tokenURL)
+		userInfoURL = linuxdoEndpoint(Config.Linuxdo.UserInfoUrl, userInfoURL)
+	}
 	return (&oidc.ProviderConfig{
 		IssuerURL:     "",
-		AuthURL:       "https://connect.linux.do/oauth2/authorize",
-		TokenURL:      "https://connect.linux.do/oauth2/token",
+		AuthURL:       authURL,
+		TokenURL:      tokenURL,
 		DeviceAuthURL: "",
-		UserInfoURL:   model.UserEndpointLinuxdo,
+		UserInfoURL:   userInfoURL,
 		JWKSURL:       "",
 		Algorithms:    nil,
 	}).NewProvider(context.Background())

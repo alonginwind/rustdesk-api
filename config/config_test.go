@@ -76,3 +76,19 @@ func TestInitLeavesSampleValuesOut(t *testing.T) {
 		t.Errorf("rustdesk got sample values: %+v", c.Rustdesk)
 	}
 }
+
+// The linuxdo keys must stay env-overridable even when the file predates the linuxdo section.
+func TestInitLinuxdoEndpointsEnvOnly(t *testing.T) {
+	t.Setenv("RUSTDESK_API_LINUXDO_TOKEN_URL", "https://connect.linuxdo.org/oauth2/token")
+	t.Setenv("RUSTDESK_API_LINUXDO_USERINFO_URL", "https://connect.linuxdo.org/api/user")
+	c := initFromFile(t, "gin:\n  mode: release\n")
+	if c.Linuxdo.TokenUrl != "https://connect.linuxdo.org/oauth2/token" {
+		t.Errorf("linuxdo.token-url = %q, want the env value", c.Linuxdo.TokenUrl)
+	}
+	if c.Linuxdo.UserInfoUrl != "https://connect.linuxdo.org/api/user" {
+		t.Errorf("linuxdo.userinfo-url = %q, want the env value", c.Linuxdo.UserInfoUrl)
+	}
+	if c.Linuxdo.AuthUrl != "" {
+		t.Errorf("linuxdo.auth-url = %q, want empty", c.Linuxdo.AuthUrl)
+	}
+}

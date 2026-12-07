@@ -49,6 +49,7 @@ type Config struct {
 	Rustdesk   Rustdesk
 	Proxy      Proxy
 	Ldap       Ldap
+	Linuxdo    LinuxdoOauth
 }
 
 func (a *Admin) Init() {
@@ -83,6 +84,11 @@ func Init(rowVal *Config, path string) *viper.Viper {
 	v.SetDefault("app.captcha-threshold", 3)
 	v.SetDefault("app.token-expire", "168h")
 	v.SetDefault("app.team-mode", false)
+	// Registered defaults also make env-only overrides visible to Unmarshal when the file
+	// has no linuxdo section; empty means the built-in endpoints are used.
+	v.SetDefault("linuxdo.auth-url", "")
+	v.SetDefault("linuxdo.token-url", "")
+	v.SetDefault("linuxdo.userinfo-url", "")
 	v.SetConfigFile(path)
 	v.SetConfigType("yaml")
 	err := v.ReadInConfig()
