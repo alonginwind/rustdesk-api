@@ -326,6 +326,24 @@ Download the release from [release](https://github.com/lejianwen/rustdesk-api/re
 - [Change client ID](https://github.com/abdullah-erturk/RustDesk-ID-Changer)
 - [Web client source](https://hub.docker.com/r/keyurbhole/flutter_web_desk)
 
+### Web Admin flickering / Web Client black screen on Windows
+
+On some Windows machines, opening Web Admin in Chrome makes the page flicker, after which the Web Client console reports `Falling back to CPU-only rendering. WebGL support not detected` and the remote screen stays black.
+
+This is a browser/driver compatibility issue and has nothing to do with the API server: Chrome's GPU rasterization path can crash the GPU process while rendering a complex page such as Web Admin, after which Chrome falls back to software rendering for the whole browser, and the Web Client (which relies on WebGL) stops working.
+
+You can confirm it as follows:
+
+- Open `chrome://gpu` before and after visiting Web Admin; `WebGL`, `Rasterization`, etc. switch from `Hardware accelerated` to `Software only` / `Disabled`;
+- Fully quitting and restarting Chrome restores normal operation; Chrome on Linux is usually unaffected.
+
+Workarounds (either one):
+
+1. Update your graphics driver;
+2. Open `chrome://flags` in Chrome, search for `GPU rasterization`, set it to `Disabled`, then click Relaunch. This applies to every entry point, including pinned taskbar icons. If that option is not available in your version, append the `--disable-gpu-rasterization` flag to the end of your Chrome shortcut's Target field instead (leave a space before the flag).
+
+Disabling GPU rasterization has little impact on table-heavy pages such as Web Admin, and WebGL plus video decoding in the Web Client still use hardware acceleration.
+
 ## Acknowledgements
 
 Thanks to everyone who contributed!

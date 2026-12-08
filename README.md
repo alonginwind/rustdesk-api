@@ -319,6 +319,24 @@
 - [链接超时问题](https://github.com/lejianwen/rustdesk-api/issues/92)
 - [修改客户端ID](https://github.com/abdullah-erturk/RustDesk-ID-Changer)
 
+### Windows 上后台页面闪烁 / WebClient 黑屏
+
+在部分 Windows 电脑上，用 Chrome 打开 Web Admin 后页面会闪烁，之后 WebClient 控制台报 `Falling back to CPU-only rendering. WebGL support not detected`，远程画面黑屏。
+
+这是浏览器与显卡驱动的兼容性问题，与 API 服务端无关：Chrome 的 GPU 栅格化路径在渲染 Web Admin 这类复杂页面时可能导致 GPU 进程崩溃，Chrome 随后把整个浏览器降级为软件渲染，依赖 WebGL 的 WebClient 因此无法工作。
+
+可通过以下现象确认：
+
+- 访问后台前后分别打开 `chrome://gpu`，访问后 `WebGL`、`Rasterization` 等状态会从 `Hardware accelerated` 变为 `Software only` / `Disabled`；
+- 完全退出并重启 Chrome 后恢复正常；Linux 上的 Chrome 通常不受影响。
+
+解决办法（任选其一）：
+
+1. 更新显卡驱动；
+2. 在 Chrome 地址栏打开 `chrome://flags`，搜索 `GPU rasterization` 并设为 `Disabled`，然后点击重启浏览器。该设置对所有启动入口（包括任务栏固定图标）生效；若当前版本没有该选项，可在 Chrome 快捷方式的目标末尾追加启动参数 `--disable-gpu-rasterization`（注意参数前留一个空格）。
+
+关闭 GPU 栅格化对 Web Admin 这类表格页面的性能影响很小，WebClient 的 WebGL 与视频解码仍然使用硬件加速。
+
 
 ## 鸣谢
 
